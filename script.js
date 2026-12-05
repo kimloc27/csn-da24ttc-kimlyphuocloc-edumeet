@@ -1154,13 +1154,22 @@ if (avatarInput && user) {
         if (!file) return;
 
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-            alert("Vui lòng chọn ảnh JPG, PNG hoặc WEBP.");
+          showBookingPopup
+            (
+             "Ảnh không hợp lệ",
+             "Vui lòng chọn ảnh JPG, PNG hoặc WEBP.",
+             "error"
+            );
             avatarInput.value = "";
             return;
         }
 
         if (file.size > 2 * 1024 * 1024) {
-            alert("Ảnh không được vượt quá 2 MB.");
+           showBookingPopup(
+            "Ảnh quá lớn",
+            "Ảnh đại diện không được vượt quá 2 MB.",
+            "error"
+            );
             avatarInput.value = "";
             return;
         }
@@ -1178,9 +1187,17 @@ if (avatarInput && user) {
                     studentInfoAvatar.src = reader.result;
                 }
 
-                alert("Cập nhật ảnh đại diện thành công!");
+               showBookingPopup(
+                 "Thành công!",
+                 "Cập nhật ảnh đại diện thành công!",
+                 "success"
+                );
             } catch (error) {
-                alert("Không thể lưu ảnh. Bộ nhớ trình duyệt có thể đã đầy.");
+                showBookingPopup(
+                 "Không thể lưu ảnh",
+                 "Bộ nhớ trình duyệt có thể đã đầy.",
+                 "error"
+                );
             }
 
             avatarInput.value = "";

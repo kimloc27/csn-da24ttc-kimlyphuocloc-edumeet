@@ -1,8 +1,9 @@
-
 :root {
     /* Màu chủ đạo theo phong cách TVU */
     --primary: #0866b5;
     --primary-dark: #064f91;
+    --primary-bright: #0878d1;
+    --brand-ink: #084c8d;
     --ink: #12345a;
     --muted: #637b96;
     --line: #d8e5f2;
@@ -18,7 +19,9 @@
     --gold: #f4c542;
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -26,7 +29,7 @@
 
 body {
     font-family: "Segoe UI", Arial, sans-serif;
-    background: var(--bg);
+    background: #eaf3fc;
     color: var(--ink);
     line-height: 1.6;
     min-height: 100vh;
@@ -37,7 +40,10 @@ a {
     color: inherit;
 }
 
-button, input, select {
+button,
+input,
+select,
+textarea {
     font: inherit;
 }
 
@@ -45,10 +51,15 @@ button {
     cursor: pointer;
 }
 
+.hidden {
+    display: none !important;
+}
+
+/* ===== TOPBAR & BRAND ===== */
 .topbar {
     min-height: 76px;
-    background: white;
-    border-bottom: 1px solid var(--line);
+    background: #ffffff;
+    border-bottom: 2px solid #d9eafb;
     padding: 16px 7%;
     display: flex;
     align-items: center;
@@ -62,17 +73,25 @@ button {
     gap: 10px;
     font-size: 22px;
     font-weight: 800;
+    color: var(--brand-ink);
+}
+
+.tvu-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .logo {
     width: 42px;
     height: 42px;
-    border-radius: 13px;
+    border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--primary);
-    color: white;
+    background: linear-gradient(135deg, #0875ca, #064b91);
+    color: #ffffff;
     font-size: 23px;
     font-weight: 800;
 }
@@ -88,15 +107,36 @@ button {
     font-size: 13px;
 }
 
+/* ===== AUTH LAYOUT ===== */
 .auth-layout {
-    max-width: 1120px;
+    width: 100%;
+    max-width: none;
     min-height: calc(100vh - 140px);
-    margin: auto;
-    padding: 55px 25px;
+    margin: 0;
+    padding: 50px max(5%, 30px);
     display: grid;
-    grid-template-columns: 1fr 420px;
-    gap: 60px;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 50px;
     align-items: center;
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(234, 243, 252, 0.88) 0%,
+            rgba(234, 243, 252, 0.78) 40%,
+            rgba(234, 243, 252, 0.25) 72%,
+            rgba(234, 243, 252, 0.12) 100%
+        ),
+        url("images/anh1.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.intro-panel {
+    position: relative;
+    z-index: 1;
+    padding: 25px 10px;
+    color: var(--ink);
 }
 
 .intro-panel .eyebrow,
@@ -113,6 +153,7 @@ button {
     font-size: clamp(32px, 4vw, 49px);
     line-height: 1.2;
     margin-bottom: 20px;
+    color: var(--ink);
 }
 
 .intro-panel h1 span {
@@ -120,7 +161,7 @@ button {
 }
 
 .intro-panel > p {
-    color: var(--muted);
+    color: #244b72;
     max-width: 490px;
     margin-bottom: 26px;
 }
@@ -128,16 +169,21 @@ button {
 .intro-points {
     display: grid;
     gap: 14px;
-    color: #45455e;
+    color: #244b72;
     font-size: 14px;
 }
 
 .auth-card {
-    background: white;
-    border: 1px solid var(--line);
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    justify-self: end;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid #dce8f5;
     border-radius: 22px;
     padding: 28px;
-    box-shadow: 0 18px 50px #25234b0c;
+    box-shadow: 0 15px 45px rgba(8, 65, 120, 0.15);
 }
 
 .auth-tabs {
@@ -145,7 +191,7 @@ button {
     grid-template-columns: 1fr 1fr;
     gap: 6px;
     padding: 5px;
-    background: #f4f4fa;
+    background: #edf4fc;
     border-radius: 12px;
     margin-bottom: 25px;
 }
@@ -160,9 +206,9 @@ button {
 }
 
 .auth-tab.active {
-    background: white;
+    background: #ffffff;
     color: var(--primary);
-    box-shadow: 0 2px 8px #0000000a;
+    box-shadow: 0 3px 10px rgba(8, 102, 181, 0.1);
 }
 
 .auth-form h2 {
@@ -195,19 +241,22 @@ button {
 .filters select {
     width: 100%;
     padding: 12px 13px;
-    border: 1px solid #dedfeb;
+    border: 1px solid #d4e1ef;
     border-radius: 10px;
     outline: none;
-    background: white;
+    background: #ffffff;
     color: var(--ink);
     margin-bottom: 17px;
 }
 
-input:focus, select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px #635bdf17;
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary-bright);
+    box-shadow: 0 0 0 3px rgba(8, 120, 209, 0.12);
 }
 
+/* ===== BUTTONS & MESSAGES ===== */
 .btn {
     border: 0;
     border-radius: 10px;
@@ -218,23 +267,24 @@ input:focus, select:focus {
 }
 
 .btn-primary {
-    background: var(--primary);
-    color: white;
+    background: linear-gradient(135deg, #0874c8, #0755a0);
+    color: #ffffff;
 }
 
 .btn-primary:hover {
-    background: var(--primary-dark);
+    background: #064783;
 }
 
 .btn-outline {
-    border: 1px solid var(--line);
-    background: white;
-    color: var(--ink);
+    border: 1px solid #d5e3f1;
+    background: #ffffff;
+    color: #164d7e;
 }
 
 .btn-outline:hover {
-    border-color: var(--primary);
-    color: var(--primary);
+    border-color: #0874c8;
+    color: #0874c8;
+    background: #f1f8ff;
 }
 
 .full {
@@ -248,22 +298,21 @@ input:focus, select:focus {
     color: #c33b4a;
 }
 
-.form-message.success {
+.form-message.success,
+#change-password-message.success {
     color: var(--green);
 }
 
 .demo-hint {
-    background: #f4f3ff;
+    background: #eaf4ff;
+    color: #174b7a;
+    border: 1px solid #d9eafb;
     padding: 13px;
     border-radius: 10px;
     font-size: 12px;
     line-height: 1.9;
     margin-top: 22px;
     overflow-wrap: anywhere;
-}
-
-.hidden {
-    display: none !important;
 }
 
 footer {
@@ -273,8 +322,7 @@ footer {
     padding: 18px;
 }
 
-/* Giao diện sau đăng nhập */
-
+/* ===== DASHBOARD ===== */
 .dashboard {
     max-width: 1200px;
     margin: auto;
@@ -286,18 +334,15 @@ footer {
     align-items: center;
     justify-content: space-between;
     gap: 15px;
-    background: white;
+    background: #ffffff;
     border: 1px solid var(--line);
     border-radius: 15px;
     padding: 14px 20px;
+    box-shadow: 0 4px 16px rgba(19, 76, 130, 0.04);
 }
 
-.user-menu {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    font-size: 13px;
-    font-weight: 650;
+.dashboard-nav .brand {
+    color: var(--brand-ink);
 }
 
 .welcome-row {
@@ -311,6 +356,7 @@ footer {
 .welcome-row h1 {
     font-size: clamp(25px, 4vw, 35px);
     margin-bottom: 8px;
+    color: var(--ink);
 }
 
 .stats-grid {
@@ -321,13 +367,14 @@ footer {
 }
 
 .stat-card {
-    background: white;
-    border: 1px solid var(--line);
+    background: #ffffff;
+    border: 1px solid #dce8f5;
     border-radius: 15px;
     padding: 20px;
     display: flex;
     align-items: center;
     gap: 15px;
+    box-shadow: 0 5px 18px rgba(19, 76, 130, 0.04);
 }
 
 .stat-icon {
@@ -340,18 +387,18 @@ footer {
 }
 
 .purple {
-    background: #eeecff;
+    background: #e4f1ff;
     color: var(--primary);
 }
 
 .green {
-    background: #e2f8ed;
+    background: #e5f6ed;
     color: var(--green);
 }
 
 .orange {
-    background: #fff0df;
-    color: var(--orange);
+    background: #fff5dc;
+    color: #a66b08;
 }
 
 .stat-card p {
@@ -377,6 +424,7 @@ footer {
 
 .section-heading h2 {
     font-size: 21px;
+    color: var(--ink);
 }
 
 .filters {
@@ -401,13 +449,19 @@ footer {
 
 .slot-card,
 .lecturer-slot-card,
-.booking-card {
-    background: white;
-    border: 1px solid var(--line);
+.booking-card,
+.lecturer-form {
+    background: #ffffff;
+    border: 1px solid #dce8f5;
     border-radius: 15px;
     padding: 21px;
     min-width: 0;
     overflow-wrap: anywhere;
+    box-shadow: 0 5px 18px rgba(19, 76, 130, 0.04);
+}
+
+.lecturer-form {
+    padding: 24px;
 }
 
 .slot-card h3,
@@ -435,7 +489,7 @@ footer {
     display: inline-block;
     padding: 5px 9px;
     border-radius: 7px;
-    background: #efedff;
+    background: #e5f2ff;
     color: var(--primary);
     font-size: 11px;
     font-weight: 750;
@@ -443,8 +497,8 @@ footer {
 }
 
 .tag.booked {
-    background: #fff0df;
-    color: #a35e14;
+    background: #fff3d6;
+    color: #936000;
 }
 
 .empty-state {
@@ -452,7 +506,7 @@ footer {
     padding: 25px;
     color: var(--muted);
     font-size: 13px;
-    background: white;
+    background: #ffffff;
     border: 1px dashed #d8d9e7;
     border-radius: 12px;
 }
@@ -460,17 +514,11 @@ footer {
 .notice {
     padding: 16px;
     border-radius: 12px;
-    background: #efedff;
-    color: #555080;
+    background: #e8f3ff;
+    color: #174b7a;
+    border: 1px solid #d5e8fa;
     font-size: 12px;
     margin: 25px 0;
-}
-
-.lecturer-form {
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 15px;
-    padding: 24px;
 }
 
 .form-grid {
@@ -495,16 +543,446 @@ footer {
     padding: 13px 18px;
     border-radius: 10px;
     background: #292742;
-    color: white;
+    color: #ffffff;
     font-size: 13px;
     display: none;
     z-index: 10;
 }
 
+button[data-delete] {
+    background: #c93642;
+    border: 1px solid #c93642;
+    border-radius: 8px;
+    padding: 10px 18px;
+    color: #ffffff;
+    transition: background-color 0.2s ease;
+}
+
+button[data-delete]:hover {
+    background: #a92130;
+    border-color: #a92130;
+}
+
+/* ===== USER MENU & DROPDOWN ===== */
+.user-menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.profile-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 6px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.profile-button:hover {
+    border-color: #0874c8;
+    box-shadow: 0 3px 12px rgba(8, 102, 181, 0.12);
+}
+
+.profile-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #eeeaff;
+}
+
+.dropdown-arrow {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.profile-dropdown {
+    position: absolute;
+    z-index: 1001;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 220px;
+    padding: 7px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(32, 32, 64, 0.12);
+}
+
+.profile-account-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 16px;
+    overflow-wrap: anywhere;
+    color: #1e293b;
+}
+
+.profile-account-info strong,
+#account-login-name,
+#account-login-email {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.6;
+}
+
+.profile-account-info span {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    line-height: 1.6;
+}
+
+.profile-dropdown hr {
+    border: none;
+    border-top: 1px solid #d1d5db;
+    margin: 4px 0;
+}
+
+.profile-dropdown button,
+.profile-dropdown-item {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.profile-dropdown button:hover,
+.profile-dropdown-item:hover {
+    background: #edf6ff;
+    color: var(--primary);
+}
+
+/* ===== MODALS & POPUPS ===== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(20, 20, 40, 0.5);
+}
+
+.password-modal {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+}
+
+.password-modal h2 {
+    margin: 12px 0 8px;
+    font-size: 23px;
+}
+
+.password-modal > .muted {
+    margin-bottom: 22px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.password-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 16px;
+    border-radius: 14px;
+    background: #e5f2ff;
+    color: var(--primary);
+    font-size: 24px;
+}
+
+.modal-close {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #f5f5f8;
+    color: #315777;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.modal-close:hover {
+    background: #eaf4ff;
+    color: #0755a0;
+}
+
+.password-modal label {
+    display: block;
+    margin: 15px 0 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.password-modal input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e3e5f0;
+    border-radius: 10px;
+    outline: none;
+}
+
+.password-modal input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 91, 223, 0.08);
+}
+
+.password-modal .btn {
+    margin-top: 20px;
+}
+
+.profile-required-modal {
+    width: min(420px, 92vw);
+    padding: 28px;
+    text-align: center;
+}
+
+.profile-required-modal h2 {
+    margin-bottom: 12px;
+}
+
+.profile-required-modal p {
+    line-height: 1.6;
+}
+
+.profile-required-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.consultation-modal {
+    max-width: 450px;
+    text-align: center;
+}
+
+#consultation-content {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    resize: vertical;
+}
+
+.consultation-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.consultation-actions .btn {
+    margin-top: 16px;
+}
+
+#delete-confirm-modal .password-modal {
+    text-align: center;
+}
+
+#delete-confirm-modal h2,
+#delete-confirm-modal p {
+    text-align: center;
+}
+
+#delete-confirm-modal p {
+    margin: 12px 0 20px;
+}
+
+.booking-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(10, 35, 65, 0.48);
+    backdrop-filter: blur(4px);
+}
+
+.booking-popup-content {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    padding: 32px 26px 26px;
+    border-radius: 22px;
+    border: 1px solid #dce8f5;
+    background: #ffffff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+    text-align: center;
+    animation: bookingPopupIn 0.25s ease;
+}
+
+.booking-popup-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 28px;
+}
+
+.booking-popup-close:hover {
+    color: var(--primary);
+}
+
+.booking-popup-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #e4f3ff;
+    color: var(--primary);
+    font-size: 34px;
+    font-weight: bold;
+}
+
+.booking-popup-content h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    color: var(--ink);
+}
+
+.booking-popup-content p {
+    margin: 0 0 24px;
+    color: #77788b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.booking-popup-content .btn {
+    width: 100%;
+}
+
+@keyframes bookingPopupIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ===== STUDENT PROFILE FORM ===== */
+#student-profile-page .student-info-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+#student-profile-page .student-profile-avatar {
+    flex: 0 0 150px;
+}
+
+#student-profile-page .student-profile-avatar img {
+    display: block;
+    width: 150px;
+    height: 200px;
+    object-fit: cover;
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+}
+
+#student-profile-page #student-profile-form {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+#student-profile-page #student-profile-form .student-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+#student-profile-page #student-profile-form .student-field label {
+    margin: 0;
+}
+
+#student-profile-page #student-profile-form .student-field input,
+#student-profile-page #student-profile-form .student-field select,
+#student-profile-page #student-profile-form .student-field textarea {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 10px;
+    border-color: #d4e1ef;
+}
+
+#student-profile-page .student-field-full,
+#student-profile-page #student-profile-message,
+#student-profile-page .student-form-actions {
+    grid-column: 1 / -1;
+}
+
+#student-profile-page #student-profile-message {
+    margin: 0;
+}
+
+#student-profile-page .student-form-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+#student-profile-page .student-form-actions button {
+    width: auto;
+    margin: 0;
+}
+
+/* ===== RESPONSIVE ===== */
 @media (max-width: 800px) {
     .auth-layout {
         grid-template-columns: 1fr;
-        gap: 30px;
+        gap: 25px;
+        padding: 30px 20px;
+    }
+
+    .auth-card {
+        justify-self: center;
         max-width: 550px;
     }
 
@@ -519,6 +997,23 @@ footer {
     .lecturer-slot-list,
     .booking-list {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    #student-profile-page .student-info-layout {
+        flex-direction: column;
+    }
+
+    #student-profile-page #student-profile-form {
+        width: 100%;
+        grid-template-columns: 1fr;
+    }
+
+    #student-profile-page .student-field-full,
+    #student-profile-page #student-profile-message,
+    #student-profile-page .student-form-actions {
+        grid-column: 1;
     }
 }
 
@@ -578,230 +1073,6 @@ footer {
     }
 }
 
-/* GIAO DIỆN ĐỔI MẬT KHẨU */
-.password-section {
-    margin-top: 28px;
-}
-
-.password-form {
-    max-width: 600px;
-    padding: 24px;
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-}
-
-.password-field {
-    margin-bottom: 18px;
-}
-
-.password-field label {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.password-field input {
-    width: 100%;
-    padding: 13px 14px;
-    border: 1px solid #e3e5f0;
-    border-radius: 10px;
-    background: #ffffff;
-    color: var(--ink);
-    outline: none;
-    box-sizing: border-box;
-}
-
-.password-field input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px #635bdf15;
-}
-
-#change-password-message.success {
-    color: #16803c;
-}
-
-@media (max-width: 600px) {
-    .password-form {
-        padding: 16px;
-    }
-}
-/* MENU AVATAR */
-.user-menu {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.profile-button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 12px 6px 6px;
-    border: 1px solid var(--line);
-    border-radius: 30px;
-    background: white;
-    color: var(--ink);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: box-shadow 0.2s, border-color 0.2s;
-}
-
-.profile-button:hover {
-    border-color: var(--primary);
-    box-shadow: 0 3px 12px #635bdf18;
-}
-
-.profile-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #eeeaff;
-}
-
-.dropdown-arrow {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.profile-dropdown {
-    position: absolute;
-    z-index: 1001;
-    top: calc(100% + 10px);
-    right: 0;
-    width: 200px;
-    padding: 7px;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: 0 10px 30px #20204018;
-}
-
-.profile-dropdown.hidden {
-    display: none !important;
-}
-
-.profile-dropdown button,
-.profile-dropdown-item {
-    display: block;
-    width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--ink);
-    text-align: left;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-.profile-dropdown button:hover,
-.profile-dropdown-item:hover {
-    background: #f3f2ff;
-    color: var(--primary);
-}
-/* CỬA SỔ ĐỔI MẬT KHẨU */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(20, 20, 40, 0.5);
-}
-
-.modal-overlay.hidden {
-    display: none;
-}
-
-.password-modal {
-    position: relative;
-    width: 100%;
-    max-width: 430px;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 30px;
-    border-radius: 20px;
-    background: white;
-    box-shadow: 0 20px 60px #0002;
-}
-
-.password-modal h2 {
-    margin: 12px 0 8px;
-    font-size: 23px;
-}
-
-.password-modal > .muted {
-    margin-bottom: 22px;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.password-modal-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    margin: 0 auto 16px;
-    border-radius: 14px;
-    background: #e5f2ff;
-    color: #0866b5;
-    font-size: 24px;
-}
-.profile-required-modal {
-    width: min(420px, 92vw);
-    padding: 28px;
-    text-align: center;
-}
-
-.profile-required-modal .password-modal-icon {
-    margin: 0 auto 16px;
-}
-.modal-close {
-    position: absolute;
-    top: 12px;
-    right: 15px;
-    width: 34px;
-    height: 34px;
-    border: none;
-    border-radius: 50%;
-    background: #f5f5f8;
-    font-size: 24px;
-    cursor: pointer;
-}
-
-.password-modal label {
-    display: block;
-    margin: 15px 0 7px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.password-modal input {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #e3e5f0;
-    border-radius: 10px;
-    outline: none;
-}
-
-.password-modal input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px #635bdf15;
-}
-
-.password-modal .btn {
-    margin-top: 20px;
-}
-
 @media (max-width: 480px) {
     .password-modal {
         padding: 22px;
@@ -817,689 +1088,4 @@ footer {
         width: 32px;
         height: 32px;
     }
-}.profile-dropdown-item {
-    display: block;
-    width: 100%;
-    padding: 12px;
-    border-radius: 8px;
-    color: var(--ink);
-    font-size: 13px;
-    cursor: pointer;
-    box-sizing: border-box;
-}
-
-.profile-dropdown-item:hover {
-    background: #f3f2ff;
-    color: var(--primary);
-}
-/* Pop-up đăng ký và hủy lịch */
-.booking-popup {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: rgba(20, 20, 40, 0.5);
-    backdrop-filter: blur(4px);
-}
-
-.booking-popup.hidden {
-    display: none;
-}
-
-.booking-popup-content {
-    position: relative;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 380px;
-    padding: 32px 26px 26px;
-    border-radius: 22px;
-    background: white;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
-    text-align: center;
-    animation: bookingPopupIn 0.25s ease;
-}
-
-.booking-popup-close {
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    border: none;
-    background: transparent;
-    color: #777;
-    font-size: 28px;
-    cursor: pointer;
-}
-
-.booking-popup-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    margin: 0 auto 16px;
-    border-radius: 50%;
-    background: #e4f8ec;
-    color: #16834a;
-    font-size: 34px;
-    font-weight: bold;
-}
-
-.booking-popup-content h2 {
-    margin: 0 0 10px;
-    font-size: 22px;
-    color: #25243a;
-}
-
-.booking-popup-content p {
-    margin: 0 0 24px;
-    color: #77788b;
-    font-size: 14px;
-    line-height: 1.7;
-}
-
-.booking-popup-content .btn {
-    width: 100%;
-}
-
-@keyframes bookingPopupIn {
-    from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.96);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-/* Nút xóa lịch màu đỏ */
-button[data-delete] {
-    background-color: #dc3545;
-    color: #fff;
-    border: 1px solid #dc3545;
-    border-radius: 8px;
-    padding: 10px 18px;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-/* Khi di chuột vào nút */
-button[data-delete]:hover {
-    background-color: #bb2d3b;
-    border-color: #b02a37;
-}
-
-/* ==================================
-   EDUMEET - GIAO DIỆN TÔNG MÀU TVU
-   ================================== */
-
-/* Thanh đầu trang */
-.topbar {
-    background: #ffffff;
-    border-bottom: 2px solid #d9eafb;
-}
-
-.brand {
-    color: #084c8d;
-}
-
-.logo {
-    background: linear-gradient(135deg, #0875ca, #064b91);
-    border-radius: 12px;
-}
-
-/* Nền trang đăng nhập */
-body {
-    background-color: var(--bg);
-    color: var(--ink);
-}
-
-.auth-layout {
-    max-width: 1250px;
-    grid-template-columns: minmax(0, 1fr) 440px;
-    gap: 65px;
-}
-
-/* Tiêu đề bên trái */
-.eyebrow,
-.intro-panel .eyebrow {
-    color: #0866b5;
-}
-
-.intro-panel h1 {
-    color: #12345a;
-}
-
-.intro-panel h1 span {
-    color: #0878d1;
-}
-
-.intro-points {
-    color: #244b72;
-}
-
-/* Khung đăng nhập, đăng ký */
-.auth-card {
-    border: 1px solid #dce8f5;
-    border-radius: 22px;
-    box-shadow: 0 18px 45px rgba(19, 76, 130, 0.09);
-}
-
-.auth-tabs {
-    background: #edf4fc;
-}
-
-.auth-tab.active {
-    color: #0866b5;
-    background: #ffffff;
-    box-shadow: 0 3px 10px rgba(8, 102, 181, 0.10);
-}
-
-/* Ô nhập thông tin */
-.auth-form input,
-.auth-form select,
-.lecturer-form input,
-.lecturer-form select,
-.filters input,
-.filters select {
-    border-color: #d4e1ef;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    border-color: #0878d1;
-    box-shadow: 0 0 0 3px rgba(8, 120, 209, 0.12);
-}
-
-/* Nút chính */
-.btn-primary {
-    background: linear-gradient(135deg, #0874c8, #0755a0);
-    color: #ffffff;
-}
-
-.btn-primary:hover {
-    background: #064783;
-}
-
-/* Nút phụ */
-.btn-outline {
-    border-color: #d5e3f1;
-    color: #164d7e;
-}
-
-.btn-outline:hover {
-    border-color: #0874c8;
-    color: #0874c8;
-    background: #f1f8ff;
-}
-
-/* Thông tin tài khoản dùng thử */
-.demo-hint {
-    background: #eaf4ff;
-    color: #174b7a;
-    border: 1px solid #d9eafb;
-}
-
-/* Giao diện sau đăng nhập */
-.dashboard-nav {
-    border-color: #d8e5f2;
-    box-shadow: 0 4px 16px rgba(19, 76, 130, 0.04);
-}
-
-.dashboard-nav .brand {
-    color: #084c8d;
-}
-
-.welcome-row h1 {
-    color: #12345a;
-}
-
-.section-heading h2 {
-    color: #12345a;
-}
-
-/* Các thẻ thống kê */
-.stat-card,
-.slot-card,
-.lecturer-slot-card,
-.booking-card,
-.lecturer-form {
-    border-color: #dce8f5;
-    box-shadow: 0 5px 18px rgba(19, 76, 130, 0.04);
-}
-
-.purple {
-    background: #e4f1ff;
-    color: #0866b5;
-}
-
-.green {
-    background: #e5f6ed;
-    color: #21865b;
-}
-
-.orange {
-    background: #fff5dc;
-    color: #a66b08;
-}
-
-/* Nhãn lịch tư vấn */
-.tag {
-    background: #e5f2ff;
-    color: #0866b5;
-}
-
-.tag.booked {
-    background: #fff3d6;
-    color: #936000;
-}
-
-/* Thông báo */
-.notice {
-    background: #e8f3ff;
-    color: #174b7a;
-    border: 1px solid #d5e8fa;
-}
-
-/* Menu tài khoản */
-.profile-button:hover {
-    border-color: #0874c8;
-    box-shadow: 0 3px 12px rgba(8, 102, 181, 0.12);
-}
-
-.profile-dropdown button:hover,
-.profile-dropdown-item:hover {
-    background: #edf6ff;
-    color: #0866b5;
-}
-
-/* Cửa sổ đổi mật khẩu */
-.password-modal-icon {
-    background: #e5f2ff;
-    color: #0866b5;
-}
-
-.modal-close {
-    color: #315777;
-}
-
-.modal-close:hover {
-    background: #eaf4ff;
-    color: #0755a0;
-}
-
-/* Popup thông báo */
-.booking-popup {
-    background: rgba(10, 35, 65, 0.48);
-}
-
-.booking-popup-content {
-    border: 1px solid #dce8f5;
-}
-
-.booking-popup-icon {
-    background: #e4f3ff;
-    color: #0866b5;
-}
-
-.booking-popup-content h2 {
-    color: #12345a;
-}
-
-.booking-popup-close {
-    color: #637b96;
-}
-
-.booking-popup-close:hover {
-    color: #0866b5;
-}
-
-/* Form thông tin sinh viên */
-#student-profile-page form input,
-#student-profile-page form textarea {
-    border-color: #d4e1ef;
-}
-
-/* Nút xóa lịch */
-button[data-delete] {
-    background: #c93642;
-    border-color: #c93642;
-    color: #ffffff;
-}
-
-button[data-delete]:hover {
-    background: #a92130;
-    border-color: #a92130;
-}
-
-/* Chân trang */
-footer {
-    color: #637b96;
-}
-
-/* Hiển thị trên điện thoại */
-@media (max-width: 800px) {
-    .auth-layout {
-        grid-template-columns: 1fr;
-        gap: 30px;
-    }
-}
-
-/* ===== NỀN ĐĂNG NHẬP EDUMEET - TÔNG XANH TVU ===== */
-
-body {
-    background: #eaf3fc;
-}
-
-/* Ảnh nền phủ toàn bộ khu vực đăng nhập */
-.auth-layout {
-    width: 100%;
-    max-width: none;
-    min-height: calc(100vh - 140px);
-    margin: 0;
-    padding: 50px max(5%, 30px);
-
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 440px;
-    gap: 50px;
-    align-items: center;
-
-    background-image:
-        linear-gradient(
-            90deg,
-            rgba(234, 243, 252, 0.88) 0%,
-            rgba(234, 243, 252, 0.78) 40%,
-            rgba(234, 243, 252, 0.25) 72%,
-            rgba(234, 243, 252, 0.12) 100%
-        ),
-        url("images/anh1.png");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-/* Phần giới thiệu bên trái */
-.intro-panel {
-    position: relative;
-    z-index: 1;
-    padding: 25px 10px;
-    color: #12345a;
-}
-
-.intro-panel .eyebrow {
-    color: #0866b5;
-}
-
-.intro-panel h1 {
-    color: #12345a;
-    text-shadow: none;
-}
-
-.intro-panel h1 span {
-    color: #0866b5;
-}
-
-.intro-panel > p,
-.intro-panel .intro-points {
-    color: #244b72;
-    text-shadow: none;
-}
-
-/* Khung đăng nhập / đăng ký */
-.auth-card {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 440px;
-    justify-self: end;
-    transform: none;
-    background: rgba(255, 255, 255, 0.98);
-    border: 1px solid #d8e5f2;
-    border-radius: 22px;
-    box-shadow: 0 15px 45px rgba(8, 65, 120, 0.15);
-}
-
-/* Hiển thị trên máy tính bảng và điện thoại */
-@media (max-width: 800px) {
-    .auth-layout {
-        grid-template-columns: 1fr;
-        gap: 25px;
-        padding: 30px 20px;
-        background-position: center;
-    }
-
-    .auth-card {
-        justify-self: center;
-    }
-}
-.tvu-logo {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-/* ===== THÔNG TIN SINH VIÊN ===== */
-
-#student-profile-page .student-info-layout {
-    display: flex;
-    align-items: flex-start;
-    gap: 24px;
-}
-
-#student-profile-page .student-profile-avatar {
-    flex: 0 0 150px;
-}
-
-#student-profile-page .student-profile-avatar img {
-    display: block;
-    width: 150px;
-    height: 200px;
-    object-fit: cover;
-    border: 2px solid var(--primary);
-    border-radius: 10px;
-}
-
-#student-profile-page #student-profile-form {
-    flex: 1;
-    min-width: 0;
-    max-width: none;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-
-/* Mỗi trường là một nhóm riêng */
-#student-profile-page #student-profile-form .student-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-#student-profile-page #student-profile-form .student-field label {
-    margin: 0;
-}
-
-#student-profile-page #student-profile-form .student-field input,
-#student-profile-page #student-profile-form .student-field select,
-#student-profile-page #student-profile-form .student-field textarea {
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 10px;
-}
-
-/* Địa chỉ và các phần cuối form */
-#student-profile-page .student-field-full,
-#student-profile-page #student-profile-message,
-#student-profile-page .student-form-actions {
-    grid-column: 1 / -1;
-}
-
-#student-profile-page #student-profile-message {
-    margin: 0;
-}
-
-#student-profile-page .student-form-actions {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-#student-profile-page .student-form-actions button {
-    width: auto;
-    margin: 0;
-}
-
-/* Điện thoại */
-@media (max-width: 650px) {
-    #student-profile-page .student-info-layout {
-        flex-direction: column;
-    }
-
-    #student-profile-page #student-profile-form {
-        width: 100%;
-        grid-template-columns: 1fr;
-    }
-
-    #student-profile-page .student-field-full,
-    #student-profile-page #student-profile-message,
-    #student-profile-page .student-form-actions {
-        grid-column: 1;
-    }
-}
-.profile-account-info {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 12px 16px;
-    overflow-wrap: anywhere;
-}
-
-.profile-account-info strong {
-    font-size: 15px;
-    color: var(--text);
-}
-
-.profile-account-info span {
-    font-size: 13px;
-    color: var(--muted);
-}
-
-.profile-dropdown hr {
-    border: none;
-    border-top: 1px solid var(--border);
-    margin: 4px 0;
-}
-/* Thông tin tài khoản trong menu avatar */
-.profile-account-info {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 12px 16px;
-    overflow-wrap: anywhere;
-    color: #1e293b;
-}
-
-.profile-account-info strong {
-    font-size: 15px;
-    font-weight: 700;
-    color: #111827;
-    line-height: 1.6;
-}
-
-.profile-account-info span {
-    font-size: 15px;
-    font-weight: 600;
-    color: #374151;
-    line-height: 1.6;
-}
-
-.profile-dropdown hr {
-    border: none;
-    border-top: 1px solid #d1d5db;
-    margin: 4px 0;
-}
-.profile-required-modal {
-    width: min(420px, 92vw);
-    padding: 28px;
-    text-align: center;
-}
-
-.profile-required-modal h2 {
-    margin-bottom: 12px;
-}
-
-.profile-required-modal p {
-    line-height: 1.6;
-}
-
-.profile-required-actions {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 22px;
-}
-/* POPUP NHẬP NỘI DUNG TƯ VẤN */
-.consultation-modal {
-    max-width: 450px;
-    text-align: center;
-}
-
-.consultation-modal .password-modal-icon {
-    margin: 0 auto 16px;
-}
-
-#consultation-content {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font: inherit;
-    resize: vertical;
-}
-
-.consultation-actions {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.consultation-actions .btn {
-    margin-top: 16px;
-}
-#account-login-name,
-#account-login-email {
-    font-weight: 700;
-}
-/* Căn giữa nội dung popup xác nhận xóa */
-#delete-confirm-modal .password-modal {
-    text-align: center;
-}
-
-#delete-confirm-modal .password-modal-icon {
-    margin: 0 auto 15px;
-}
-
-#delete-confirm-modal h2 {
-    text-align: center;
-}
-
-#delete-confirm-modal p {
-    text-align: center;
-    margin: 12px 0 20px;
-}
-
-#delete-confirm-modal .profile-required-actions {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
 }
