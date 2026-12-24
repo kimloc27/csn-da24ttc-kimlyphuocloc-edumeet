@@ -12,7 +12,10 @@ const KEYS = {
     bookings: "edumeet_bookings"
 };
 
+// Đọc dữ liệu: từ máy chủ (SQL Server) nếu có, ngược lại từ LocalStorage.
 function readData(key, fallback = []) {
+    if (API.online) return API.read(key) ?? fallback;
+
     try {
         const value = localStorage.getItem(key);
         return value === null ? fallback : JSON.parse(value);
@@ -245,13 +248,15 @@ function switchAuth(tab) {
 }
 
 function goToDashboard(user) {
-    // Lưu phiên đăng nhập hiện tại.
-    saveData(KEYS.current, {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-    });
+    // Lưu phiên đăng nhập hiện tại (khi có máy chủ thì máy chủ đã giữ phiên).
+    if (!API.online) {
+        saveData(KEYS.current, {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        });
+    }
 
     if (user.role === "admin") {
         window.location.href = "html/quan-tri.html";
@@ -274,13 +279,23 @@ function initAuthPage() {
         });
     });
 
-    loginForm.addEventListener("submit", event => {
+    loginForm.addEventListener("submit", async event => {
         event.preventDefault();
 
         const email = document.getElementById("login-email")
             .value.trim().toLowerCase();
 
         const password = document.getElementById("login-password").value;
+
+        if (API.online) {
+            try {
+                await API.send("POST", "login", { email, password });
+                goToDashboard(getCurrentUser());
+            } catch (error) {
+                showMessage("login-message", error.message);
+            }
+            return;
+        }
 
         const user = getUsers().find(item =>
             item.email.toLowerCase() === email &&
@@ -303,7 +318,7 @@ function initAuthPage() {
         goToDashboard(user);
     });
 
-    registerForm.addEventListener("submit", event => {
+    registerForm.addEventListener("submit", async event => {
         event.preventDefault();
 
         const name = document.getElementById("register-name")
@@ -324,23 +339,24 @@ function initAuthPage() {
             return;
         }
 
-        const users = getUsers();
+        if (API.online) {
+            try {
+                await API.send("POST", "register", { name, email, password, role });
+            } catch (error) {
+                showMessage("register-message", error.message);
+                return;
+            }
+        } else {
+            const users = getUsers();
 
-        if (users.some(item => item.email.toLowerCase() === email)) {
-            showMessage("register-message", "Email này đã được đăng ký.");
-            return;
+            if (users.some(item => item.email.toLowerCase() === email)) {
+                showMessage("register-message", "Email này đã được đăng ký.");
+                return;
+            }
+
+            users.push({ id: makeId(), name, email, password, role });
+            saveData(KEYS.users, users);
         }
-
-        const user = {
-            id: makeId(),
-            name,
-            email,
-            password,
-            role
-        };
-
-       users.push(user);
-saveData(KEYS.users, users);
 
 // Đăng ký xong thì quay về giao diện đăng nhập.
 registerForm.reset();
@@ -379,7 +395,11 @@ function requireRole(role) {
     return user;
 }
 
-function logout() {
+async function logout() {
+    if (API.online) {
+        await API.send("POST", "logout").catch(() => {});
+    }
+
     localStorage.removeItem(KEYS.current);
     window.location.replace("../index.html");
 }
@@ -649,7 +669,7 @@ function bookSlot(slotId) {
     contentInput.focus();
 
     // Xác nhận nội dung và đăng ký lịch
-    form.onsubmit = function (event) {
+    form.onsubmit = async function (event) {
         event.preventDefault();
 
         const content = contentInput.value.trim();
@@ -657,6 +677,28 @@ function bookSlot(slotId) {
         if (!content) {
             showToast("Vui lòng nhập nội dung cần tư vấn.");
             contentInput.focus();
+            return;
+        }
+
+        if (API.online) {
+            try {
+                await API.send("POST", "bookings", { slotId, content });
+            } catch (error) {
+                // Lịch có thể vừa bị người khác đặt: tải lại danh sách mới nhất.
+                modal.classList.add("hidden");
+                showToast(error.message);
+                await API.load().catch(() => {});
+                renderStudentPage();
+                return;
+            }
+
+            modal.classList.add("hidden");
+            showBookingPopup(
+                "Đăng ký thành công!",
+                "Bạn đã đăng ký lịch tư vấn với giảng viên thành công.",
+                "success"
+            );
+            renderStudentPage();
             return;
         }
 
@@ -743,7 +785,7 @@ function initConsultationModal() {
     });
 }
 
-function cancelBooking(slotId) {
+async function cancelBooking(slotId) {
     const user = getCurrentUser();
 
     if (!user || user.role !== "student") return;
@@ -755,14 +797,21 @@ function cancelBooking(slotId) {
         return;
     }
 
-    const bookings = getBookings();
+    if (API.online) {
+        try {
+            await API.send("DELETE", "bookings/" + slotId);
+        } catch (error) {
+            showToast(error.message);
+            return;
+        }
+    } else {
+        const updatedBookings = getBookings().filter(booking =>
+            !(booking.slotId === slotId &&
+              booking.studentEmail === user.email)
+        );
 
-    const updatedBookings = bookings.filter(booking =>
-        !(booking.slotId === slotId &&
-          booking.studentEmail === user.email)
-    );
-
-   saveData(KEYS.bookings, updatedBookings);
+        saveData(KEYS.bookings, updatedBookings);
+    }
 
 showBookingPopup(
     "Đã hủy lịch!",
@@ -792,8 +841,11 @@ function initSubjectByDepartment(form) {
     const subjectSelect = document.getElementById("slot-subject");
     if (!departmentSelect || !subjectSelect) return;
 
+    // Khi có máy chủ, danh sách môn học lấy từ bảng Subjects.
+    const subjectsByDepartment = API.state.subjects || SUBJECTS_BY_DEPARTMENT;
+
     function fillSubjects(department) {
-        const subjects = SUBJECTS_BY_DEPARTMENT[department] || [];
+        const subjects = subjectsByDepartment[department] || [];
         const hint = subjects.length ? "-- Chọn môn học --" : "-- Chọn khoa trước --";
 
         subjectSelect.replaceChildren(new Option(hint, ""));
@@ -832,7 +884,7 @@ if (logoutButton) {
     renderLecturerSlots();
 }
 
-function addSlot(event) {
+async function addSlot(event) {
     event.preventDefault();
 
     const user = getCurrentUser();
@@ -895,20 +947,31 @@ function addSlot(event) {
         return;
     }
 
-    slots.push({
-        id: makeId(),
-        lecturerEmail: user.email,
-        lecturerName: user.name,
-        department,
-        subject,
-        date,
-        start,
-        end,
-        place,
-        mode
-    });
+    if (API.online) {
+        try {
+            await API.send("POST", "slots", {
+                department, subject, date, start, end, place, mode
+            });
+        } catch (error) {
+            showMessage("add-slot-message", error.message);
+            return;
+        }
+    } else {
+        slots.push({
+            id: makeId(),
+            lecturerEmail: user.email,
+            lecturerName: user.name,
+            department,
+            subject,
+            date,
+            start,
+            end,
+            place,
+            mode
+        });
 
-    saveData(KEYS.slots, slots);
+        saveData(KEYS.slots, slots);
+    }
 
     document.getElementById("add-slot-form").reset();
     document.getElementById("slot-date").min = todayString();
@@ -1070,7 +1133,7 @@ function initDeleteConfirmModal() {
     });
 
     // Xử lý khi nhấn Đồng ý
-    confirmBtn?.addEventListener("click", function () {
+    confirmBtn?.addEventListener("click", async function () {
         if (!pendingDeleteSlotId) return;
 
         const user = getCurrentUser();
@@ -1100,11 +1163,23 @@ function initDeleteConfirmModal() {
         }
 
         // Xóa lịch
-        const updatedSlots = slots.filter(
-            item => String(item.id) !== String(pendingDeleteSlotId)
-        );
+        if (API.online) {
+            try {
+                await API.send("DELETE", "slots/" + pendingDeleteSlotId);
+            } catch (error) {
+                closeModal();
+                showBookingPopup("Không thể xóa", error.message, "error");
+                await API.load().catch(() => {});
+                renderLecturerSlots();
+                return;
+            }
+        } else {
+            const updatedSlots = slots.filter(
+                item => String(item.id) !== String(pendingDeleteSlotId)
+            );
 
-        saveData(KEYS.slots, updatedSlots);
+            saveData(KEYS.slots, updatedSlots);
+        }
 
         closeModal();
 
@@ -1183,7 +1258,9 @@ if (user) {
     }
 
     const key = "edumeet_avatar_" + user.email.toLowerCase();
-    const savedAvatar = localStorage.getItem(key);
+    const savedAvatar = API.online
+        ? API.state.avatar
+        : localStorage.getItem(key);
 
     const defaultAvatar =
         "https://ui-avatars.com/api/?name=" +
@@ -1229,11 +1306,14 @@ if (avatarInput && user) {
 
         const reader = new FileReader();
 
-        reader.onload = function () {
+        reader.onload = async function () {
             try {
-                const key = "edumeet_avatar_" + user.email.toLowerCase();
-
-                localStorage.setItem(key, reader.result);
+                if (API.online) {
+                    await API.send("PUT", "avatar", { image: reader.result });
+                } else {
+                    const key = "edumeet_avatar_" + user.email.toLowerCase();
+                    localStorage.setItem(key, reader.result);
+                }
 
                 if (avatarImage) avatarImage.src = reader.result;
                 if (studentInfoAvatar) {
@@ -1248,7 +1328,7 @@ if (avatarInput && user) {
             } catch (error) {
                 showBookingPopup(
                  "Không thể lưu ảnh",
-                 "Bộ nhớ trình duyệt có thể đã đầy.",
+                 API.online ? error.message : "Bộ nhớ trình duyệt có thể đã đầy.",
                  "error"
                 );
             }
@@ -1308,7 +1388,7 @@ if (menuButton && dropdown) {
 
     // Xử lý đổi mật khẩu.
     if (form) {
-        form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", async function (event) {
             event.preventDefault();
 
             const currentUser = getCurrentUser();
@@ -1337,8 +1417,9 @@ if (menuButton && dropdown) {
                 currentUser.email.toLowerCase()
             );
 
-            if (userIndex === -1 ||
-                users[userIndex].password !== currentPassword) {
+            // Khi có máy chủ, mật khẩu hiện tại do máy chủ kiểm tra.
+            if (!API.online && (userIndex === -1 ||
+                users[userIndex].password !== currentPassword)) {
                 showMessage(
                     "change-password-message",
                     "Mật khẩu hiện tại không chính xác."
@@ -1370,8 +1451,19 @@ if (menuButton && dropdown) {
                 return;
             }
 
-            users[userIndex].password = newPassword;
-            saveData(KEYS.users, users);
+            if (API.online) {
+                try {
+                    await API.send("PUT", "password", {
+                        current: currentPassword, password: newPassword
+                    });
+                } catch (error) {
+                    showMessage("change-password-message", error.message);
+                    return;
+                }
+            } else {
+                users[userIndex].password = newPassword;
+                saveData(KEYS.users, users);
+            }
 
             showMessage(
                 "change-password-message",
@@ -1489,7 +1581,7 @@ function initStudentProfilePage() {
     });
 
     // Lưu hồ sơ.
-    form.addEventListener("submit", event => {
+    form.addEventListener("submit", async event => {
         event.preventDefault();
 
         const savedProfile = {
@@ -1517,7 +1609,16 @@ function initStudentProfilePage() {
             return;
         }
 
-        saveData(getStudentProfileKey(user.email), savedProfile);
+        if (API.online) {
+            try {
+                await API.send("PUT", "profile", savedProfile);
+            } catch (error) {
+                showMessage("student-profile-message", error.message);
+                return;
+            }
+        } else {
+            saveData(getStudentProfileKey(user.email), savedProfile);
+        }
 
         showMessage(
             "student-profile-message",
@@ -1531,13 +1632,21 @@ function initStudentProfilePage() {
 // 7. KHỞI CHẠY
 // ========================================
 
-initializeData();
-initAuthPage();
-initStudentPage();
-initLecturerPage();
-initChangePasswordForm();
-initBookingPopup();
-initDeleteConfirmModal();
-initStudentProfilePage();
-initProfileRequiredModal();
-initConsultationModal();
+async function startApp() {
+    await API.connect();
+
+    // Dữ liệu mẫu trong trình duyệt chỉ dùng cho bản demo không có máy chủ.
+    if (!API.online) initializeData();
+
+    initAuthPage();
+    initStudentPage();
+    initLecturerPage();
+    initChangePasswordForm();
+    initBookingPopup();
+    initDeleteConfirmModal();
+    initStudentProfilePage();
+    initProfileRequiredModal();
+    initConsultationModal();
+}
+
+const appReady = startApp();

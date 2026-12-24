@@ -1,7 +1,8 @@
 "use strict";
 
-// Trang quản trị: dùng chung "cơ sở dữ liệu" localStorage với script.js
-(function () {
+// Trang quản trị: chạy sau khi script.js đã tải xong dữ liệu
+// (từ SQL Server hoặc từ LocalStorage ở bản demo).
+appReady.then(function () {
     const admin = requireRole("admin");
     if (!admin) return;
 
@@ -64,6 +65,17 @@
         return popup({ icon: "⚠️", title: "Xác nhận", message, cancel: true });
     }
 
+    // Gửi thao tác lên máy chủ; lỗi thì hiện thông báo và trả về false.
+    async function send(method, path, body) {
+        try {
+            await API.send(method, path, body);
+            return true;
+        } catch (error) {
+            notify(error.message);
+            return false;
+        }
+    }
+
     function accounts() {
         return getUsers().filter(user => user.role !== "admin");
     }
@@ -97,15 +109,18 @@
                 // Cột mật khẩu: mặc định che, bấm Xem để hiện
                 const passwordCell = row.insertCell();
                 const passwordText = document.createElement("span");
-                passwordText.textContent = "•••••• ";
+                passwordText.textContent = API.online ? "Đã băm, không xem được" : "•••••• ";
                 passwordCell.appendChild(passwordText);
 
-                let visible = false;
-                addButton(passwordCell, "Xem", event => {
-                    visible = !visible;
-                    passwordText.textContent = visible ? user.password + " " : "•••••• ";
-                    event.target.textContent = visible ? "Ẩn" : "Xem";
-                });
+                // CSDL chỉ lưu mã băm nên không ai xem lại được mật khẩu gốc.
+                if (!API.online) {
+                    let visible = false;
+                    addButton(passwordCell, "Xem", event => {
+                        visible = !visible;
+                        passwordText.textContent = visible ? user.password + " " : "•••••• ";
+                        event.target.textContent = visible ? "Ẩn" : "Xem";
+                    });
+                }
 
                 row.insertCell().textContent = ROLE_NAMES[user.role];
 
@@ -118,27 +133,32 @@
     }
 
     // Cập nhật một tài khoản rồi vẽ lại bảng
-    function updateUser(email, change, message) {
+    async function updateUser(email, change, message) {
         const users = getUsers();
         const user = users.find(u => u.email === email);
         if (!user) return;
 
-        change(user);
-        saveData(KEYS.users, users);
+        if (API.online) {
+            if (!await send("PATCH", "admin/users/" + user.id, change)) return;
+        } else {
+            Object.assign(user, change);
+            saveData(KEYS.users, users);
+        }
         render();
+        renderSlots();
         notify(message + " " + email, true);
     }
 
     async function renameAccount(email) {
         const name = ((await popup({ icon: "✏️", title: "Sửa tên",
             message: "Nhập họ và tên mới cho " + email, input: true })) || "").trim();
-        if (name) updateUser(email, user => user.name = name, "Đã đổi tên");
+        if (name) updateUser(email, { name }, "Đã đổi tên cho");
     }
 
     function toggleLock(email) {
         const user = getUsers().find(u => u.email === email);
         const lock = !user.locked;
-        updateUser(email, u => u.locked = lock, lock ? "Đã khóa" : "Đã mở khóa");
+        updateUser(email, { locked: lock }, lock ? "Đã khóa" : "Đã mở khóa");
     }
 
     function renderSlots() {
@@ -158,15 +178,23 @@
             if (booking) {
                 addButton(actions, "Hủy đăng ký", async () => {
                     if (!await ask("Hủy đăng ký của " + booking.studentName + "?")) return;
-                    saveData(KEYS.bookings, getBookings().filter(b => b.slotId !== slot.id));
+                    if (API.online) {
+                        if (!await send("DELETE", "bookings/" + slot.id)) return;
+                    } else {
+                        saveData(KEYS.bookings, getBookings().filter(b => b.slotId !== slot.id));
+                    }
                     renderSlots();
                     notify("Đã hủy đăng ký.", true);
                 });
             }
             addButton(actions, "Xóa lịch", async () => {
                 if (!await ask("Xóa lịch này?")) return;
-                saveData(KEYS.slots, getSlots().filter(s => s.id !== slot.id));
-                saveData(KEYS.bookings, getBookings().filter(b => b.slotId !== slot.id));
+                if (API.online) {
+                    if (!await send("DELETE", "slots/" + slot.id)) return;
+                } else {
+                    saveData(KEYS.slots, getSlots().filter(s => s.id !== slot.id));
+                    saveData(KEYS.bookings, getBookings().filter(b => b.slotId !== slot.id));
+                }
                 renderSlots();
                 notify("Đã xóa lịch.", true);
             });
@@ -198,39 +226,38 @@
             return;
         }
 
-        const users = getUsers();
-        const user = users.find(u => u.email === email);
-        if (!user) return;
-
-        user.password = password;
-        saveData(KEYS.users, users);
-        notify("Đã đặt lại mật khẩu cho " + email, true);
+        updateUser(email, { password }, "Đã đặt lại mật khẩu cho");
     }
 
     async function removeAccount(user) {
         if (!await ask("Xóa tài khoản " + user.email + " và các lịch liên quan?")) return;
 
-        const email = user.email.toLowerCase();
-        const slots = getSlots();
-        const removedSlotIds = slots
-            .filter(s => (s.lecturerEmail || "").toLowerCase() === email)
-            .map(s => s.id);
+        if (API.online) {
+            if (!await send("DELETE", "admin/users/" + user.id)) return;
+        } else {
+            const email = user.email.toLowerCase();
+            const slots = getSlots();
+            const removedSlotIds = slots
+                .filter(s => (s.lecturerEmail || "").toLowerCase() === email)
+                .map(s => s.id);
 
-        saveData(KEYS.users, getUsers().filter(u => u.email.toLowerCase() !== email));
-        saveData(KEYS.slots, slots.filter(s => !removedSlotIds.includes(s.id)));
-        saveData(KEYS.bookings, getBookings().filter(b =>
-            (b.studentEmail || "").toLowerCase() !== email &&
-            !removedSlotIds.includes(b.slotId)));
-        localStorage.removeItem(getStudentProfileKey(user.email));
-        localStorage.removeItem("edumeet_avatar_" + email);
+            saveData(KEYS.users, getUsers().filter(u => u.email.toLowerCase() !== email));
+            saveData(KEYS.slots, slots.filter(s => !removedSlotIds.includes(s.id)));
+            saveData(KEYS.bookings, getBookings().filter(b =>
+                (b.studentEmail || "").toLowerCase() !== email &&
+                !removedSlotIds.includes(b.slotId)));
+            localStorage.removeItem(getStudentProfileKey(user.email));
+            localStorage.removeItem("edumeet_avatar_" + email);
+        }
 
         render();
         renderSlots();
         notify("Đã xóa tài khoản " + user.email, true);
     }
 
-    byId("admin-add-form").addEventListener("submit", event => {
+    byId("admin-add-form").addEventListener("submit", async event => {
         event.preventDefault();
+        const form = event.target;
 
         const name = byId("new-name").value.trim();
         const email = byId("new-email").value.trim().toLowerCase();
@@ -248,9 +275,13 @@
             return;
         }
 
-        users.push({ id: makeId(), name, email, password, role });
-        saveData(KEYS.users, users);
-        event.target.reset();
+        if (API.online) {
+            if (!await send("POST", "admin/users", { name, email, password, role })) return;
+        } else {
+            users.push({ id: makeId(), name, email, password, role });
+            saveData(KEYS.users, users);
+        }
+        form.reset();
         render();
         notify("Đã thêm tài khoản " + email, true);
     });
@@ -262,4 +293,4 @@
     byId("export-data").addEventListener("click", exportData);
     render();
     renderSlots();
-})();
+});
