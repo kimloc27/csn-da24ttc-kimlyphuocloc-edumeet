@@ -73,18 +73,14 @@
     </nav>
 <!-- HỒ SƠ SINH VIÊN -->
 <section id="student-profile-page" class="section-block hidden">
-
     <div class="section-heading">
         <div>
             <h2>👨‍🎓 Thông tin sinh viên</h2>
-            <p class="muted">
-                Quản lý thông tin cá nhân và học tập của bạn.
-            </p>
+            <p class="muted">Quản lý thông tin cá nhân và học tập của bạn.</p>
         </div>
     </div>
 
     <div class="student-info-layout">
-
         <!-- ẢNH ĐẠI DIỆN -->
         <div class="student-profile-avatar">
             <img id="student-info-avatar" src="" alt="Ảnh đại diện">
@@ -92,17 +88,14 @@
 
         <!-- FORM THÔNG TIN -->
         <form id="student-profile-form" class="auth-form student-info-fields">
-
             <div class="student-field">
                 <label for="profile-student-code">Mã sinh viên</label>
-                <input type="text" id="profile-student-code"
-                       placeholder="Nhập mã sinh viên" required>
+                <input type="text" id="profile-student-code" placeholder="Nhập mã sinh viên" required>
             </div>
 
             <div class="student-field">
                 <label for="profile-student-name">Họ và tên</label>
-                <input type="text" id="profile-student-name"
-                       placeholder="Nhập họ và tên" required>
+                <input type="text" id="profile-student-name" placeholder="Nhập họ và tên" required>
             </div>
 
             <div class="student-field">
@@ -113,6 +106,7 @@
             <div class="student-field">
                 <label for="profile-student-gender">Giới tính</label>
                 <select id="profile-student-gender">
+                    <option value="">-- Chọn giới tính --</option>
                     <option value="Nam" selected>Nam</option>
                     <option value="Nữ">Nữ</option>
                     <option value="Khác">Khác</option>
@@ -121,63 +115,105 @@
 
             <div class="student-field">
                 <label for="profile-student-class">Lớp</label>
-                <input type="text" id="profile-student-class"
-                       placeholder="Ví dụ: DA24TTC" required>
+                <input type="text" id="profile-student-class" placeholder="Ví dụ: DA24TTC" required>
             </div>
 
             <div class="student-field">
                 <label for="profile-student-major">Ngành học</label>
-                <input type="text" id="profile-student-major"
-                       placeholder="Ví dụ: Công nghệ thông tin" required>
+                <select id="profile-student-major" required>
+                    <option value="">-- Chọn ngành học --</option>
+                    <option value="Công nghệ thông tin">Công nghệ thông tin</option>
+                    <option value="Kinh tế">Kinh tế</option>
+                    <option value="Quản trị kinh doanh">Quản trị kinh doanh</option>
+                    <option value="Kế toán">Kế toán</option>
+                    <option value="Ngôn ngữ Anh">Ngôn ngữ Anh</option>
+                    <option value="Công nghệ kỹ thuật cơ khí">Công nghệ kỹ thuật cơ khí</option>
+                    <option value="Công nghệ kỹ thuật điện, điện tử">Công nghệ kỹ thuật điện, điện tử</option>
+                    <option value="Sư phạm">Sư phạm</option>
+                </select>
             </div>
 
             <div class="student-field">
                 <label for="profile-student-phone">Số điện thoại</label>
                 <input type="tel" id="profile-student-phone"
-                       placeholder="Nhập số điện thoại" required>
+                       placeholder="Nhập số điện thoại" inputmode="numeric"
+                       maxlength="10" pattern="[0-9]{10}"
+                       title="Số điện thoại gồm đúng 10 chữ số" required>
             </div>
 
             <div class="student-field">
                 <label for="profile-student-birthplace">Nơi sinh</label>
-                <input type="text" id="profile-student-birthplace"
-                       placeholder="Nhập nơi sinh">
+                <select id="profile-student-birthplace">
+                    <option value="">-- Chọn nơi sinh --</option>
+                    <option value="An Giang">An Giang</option>
+                    <option value="Bắc Ninh">Bắc Ninh</option>
+                    <option value="Cà Mau">Cà Mau</option>
+                    <option value="Cao Bằng">Cao Bằng</option>
+                    <option value="Cần Thơ">Cần Thơ</option>
+                    <option value="Đà Nẵng">Đà Nẵng</option>
+                    <option value="Đắk Lắk">Đắk Lắk</option>
+                    <option value="Điện Biên">Điện Biên</option>
+                    <option value="Đồng Nai">Đồng Nai</option>
+                    <option value="Đồng Tháp">Đồng Tháp</option>
+                    <option value="Gia Lai">Gia Lai</option>
+                    <option value="Hà Nội">Hà Nội</option>
+                    <option value="Hà Tĩnh">Hà Tĩnh</option>
+                    <option value="Hải Phòng">Hải Phòng</option>
+                    <option value="Huế">Huế</option>
+                    <option value="Hưng Yên">Hưng Yên</option>
+                    <option value="Khánh Hòa">Khánh Hòa</option>
+                    <option value="Lai Châu">Lai Châu</option>
+                    <option value="Lạng Sơn">Lạng Sơn</option>
+                    <option value="Lào Cai">Lào Cai</option>
+                    <option value="Lâm Đồng">Lâm Đồng</option>
+                    <option value="Nghệ An">Nghệ An</option>
+                    <option value="Ninh Bình">Ninh Bình</option>
+                    <option value="Phú Thọ">Phú Thọ</option>
+                    <option value="Quảng Ngãi">Quảng Ngãi</option>
+                    <option value="Quảng Ninh">Quảng Ninh</option>
+                    <option value="Quảng Trị">Quảng Trị</option>
+                    <option value="Sơn La">Sơn La</option>
+                    <option value="Tây Ninh">Tây Ninh</option>
+                    <option value="Thái Nguyên">Thái Nguyên</option>
+                    <option value="Thanh Hóa">Thanh Hóa</option>
+                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                    <option value="Tuyên Quang">Tuyên Quang</option>
+                    <option value="Vĩnh Long">Vĩnh Long</option>
+                </select>
             </div>
 
             <div class="student-field">
                 <label for="profile-student-nationality">Quốc tịch</label>
-                <input type="text" id="profile-student-nationality"
-                       value="Việt Nam">
+                <select id="profile-student-nationality">
+                    <option value="Việt Nam" selected>Việt Nam</option>
+                    <option value="Lào">Lào</option>
+                    <option value="Campuchia">Campuchia</option>
+                    <option value="Thái Lan">Thái Lan</option>
+                    <option value="Trung Quốc">Trung Quốc</option>
+                    <option value="Nhật Bản">Nhật Bản</option>
+                    <option value="Hàn Quốc">Hàn Quốc</option>
+                    <option value="Khác">Khác</option>
+                </select>
             </div>
 
             <div class="student-field">
                 <label for="profile-student-email">Email</label>
-                <input type="email" id="profile-student-email"
-                       placeholder="Nhập email">
+                <input type="email" id="profile-student-email" placeholder="Nhập email">
             </div>
 
             <div class="student-field student-field-full">
                 <label for="profile-student-address">Địa chỉ</label>
-                <textarea id="profile-student-address"
-                          placeholder="Nhập địa chỉ hiện tại"
-                          rows="3"></textarea>
+                <textarea id="profile-student-address" placeholder="Nhập địa chỉ hiện tại" rows="3"></textarea>
             </div>
 
             <!-- THÔNG BÁO -->
-            <p id="student-profile-message"
-               class="form-message student-field-full"></p>
+            <p id="student-profile-message" class="form-message student-field-full"></p>
 
             <!-- NÚT CHỨC NĂNG -->
             <div class="student-form-actions">
-                <button type="submit" class="btn btn-primary">
-                    Lưu thông tin
-                </button>
-
-                <button type="button" id="back-to-dashboard"
-                        class="btn btn-outline">
-                    Quay lại
-                </button>
+                <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+                <button type="button" id="back-to-dashboard" class="btn btn-outline">Quay lại</button>
             </div>
-
         </form>
     </div>
 </section>

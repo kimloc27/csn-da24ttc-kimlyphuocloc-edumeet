@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -11,62 +10,35 @@
 <main class="dashboard">
     <nav class="dashboard-nav">
         <a class="brand" href="../index.html">
-    <img src="../images/Logo.png" alt="Logo TVU" class="tvu-logo">
-    EduMeet
-</a>
-       <div class="user-menu">
-    <button type="button" id="profile-menu-btn" class="profile-button">
-        <img
-    src="https://ui-avatars.com/api/?name=User&background=635bdf&color=fff"
-    alt="Ảnh đại diện"
-    id="profile-avatar"
-    class="profile-avatar"
->
-        <span id="lecturer-user-name">Giảng viên</span>
-        <span class="dropdown-arrow">▾</span>
-    </button>
-    
-<div id="profile-dropdown" class="profile-dropdown hidden">
-     <!-- Thông tin tài khoản đăng nhập -->
-   <div class="profile-account-info">
-    <span>
-        Tên giảng viên: <br>
-        <strong id="account-login-name">Giảng viên</strong>
-    </span>
+            <img src="../images/Logo.png" alt="Logo TVU" class="tvu-logo">
+            EduMeet
+        </a>
+        <div class="user-menu">
+            <button type="button" id="profile-menu-btn" class="profile-button">
+                <img src="https://ui-avatars.com/api/?name=User&background=635bdf&color=fff"
+                     alt="Ảnh đại diện" id="profile-avatar" class="profile-avatar">
+                <span id="lecturer-user-name">Giảng viên</span>
+                <span class="dropdown-arrow">▾</span>
+            </button>
 
-    <span>
-        Email: <strong id="account-login-email">email@gmail.com</strong>
-    </span>
-</div>
-<hr>
-
-    <!-- Đổi ảnh đại diện -->
-    <label for="avatar-upload" class="profile-dropdown-item">
-         Đổi ảnh đại diện
-    </label>
-
-    <input
-        type="file"
-        id="avatar-upload"
-        accept="image/png,image/jpeg,image/webp"
-        hidden
-    >
-
-    <!-- Đổi mật khẩu -->
-    <button type="button" id="open-password-btn">
-         Đổi mật khẩu
-    </button>
-
-    <!-- Đăng xuất -->
-    <button
-        type="button"
-        id="logout-btn"
-    >
-        ↪ Đăng xuất
-    </button>
-
-</div>
-</div>
+            <div id="profile-dropdown" class="profile-dropdown hidden">
+                <!-- Thông tin tài khoản đăng nhập -->
+                <div class="profile-account-info">
+                    <span>
+                        Tên giảng viên: <br>
+                        <strong id="account-login-name">Giảng viên</strong>
+                    </span>
+                    <span>
+                        Email: <strong id="account-login-email">email@gmail.com</strong>
+                    </span>
+                </div>
+                <hr>
+                <label for="avatar-upload" class="profile-dropdown-item">Đổi ảnh đại diện</label>
+                <input type="file" id="avatar-upload" accept="image/png,image/jpeg,image/webp" hidden>
+                <button type="button" id="open-password-btn">Đổi mật khẩu</button>
+                <button type="button" id="logout-btn">↪ Đăng xuất</button>
+            </div>
+        </div>
     </nav>
 
     <section class="welcome-row">
@@ -89,11 +61,21 @@
             <div class="form-grid">
                 <div>
                     <label for="lecturer-department">Khoa</label>
-                    <input id="lecturer-department" placeholder="Khoa Công nghệ thông tin" required>
+                    <select id="lecturer-department" required>
+                        <option value="">-- Chọn khoa --</option>
+                        <option value="Khoa Công nghệ thông tin">Khoa Công nghệ thông tin</option>
+                        <option value="Khoa Kinh tế">Khoa Kinh tế</option>
+                        <option value="Khoa Ngoại ngữ">Khoa Ngoại ngữ</option>
+                        <option value="Khoa Cơ khí">Khoa Cơ khí</option>
+                        <option value="Khoa Điện - Điện tử">Khoa Điện - Điện tử</option>
+                        <option value="Khoa Sư phạm">Khoa Sư phạm</option>
+                    </select>
                 </div>
                 <div>
-                    <label for="slot-subject">Môn học / Nội dung</label>
-                    <input id="slot-subject" placeholder="Lập trình Web" required>
+                    <label for="slot-subject">Môn học</label>
+                    <select id="slot-subject" required disabled>
+                        <option value="">-- Chọn khoa trước --</option>
+                    </select>
                 </div>
                 <div>
                     <label for="slot-date">Ngày tư vấn</label>
@@ -109,7 +91,7 @@
                 </div>
                 <div>
                     <label for="slot-place">Địa điểm / Link họp</label>
-                    <input id="slot-place" placeholder="Phòng B204 hoặc Google Meet" required>
+                    <input id="slot-place" placeholder="Phòng B204 hoặc Link Google Meet" required>
                 </div>
                 <div>
                     <label for="slot-mode">Hình thức tư vấn</label>
@@ -135,89 +117,55 @@
         <div id="lecturer-slot-list" class="lecturer-slot-list"></div>
         <p id="lecturer-empty" class="empty-state">Bạn chưa tạo lịch tư vấn nào.</p>
     </section>
-    
-<!-- CỬA SỔ ĐỔI MẬT KHẨU -->
-<div id="password-modal" class="modal-overlay hidden">
-    <div class="password-modal">
-        <button type="button" id="close-password-btn"
-                class="modal-close" aria-label="Đóng">×</button>
 
-        <div class="password-modal-icon">🔐</div>
-        <h2>Đổi mật khẩu</h2>
-        <p class="muted">Hãy nhập mật khẩu hiện tại và mật khẩu mới.</p>
+    <!-- CỬA SỔ ĐỔI MẬT KHẨU -->
+    <div id="password-modal" class="modal-overlay hidden">
+        <div class="password-modal">
+            <button type="button" id="close-password-btn" class="modal-close" aria-label="Đóng">×</button>
+            <div class="password-modal-icon">🔐</div>
+            <h2>Đổi mật khẩu</h2>
+            <p class="muted">Hãy nhập mật khẩu hiện tại và mật khẩu mới.</p>
 
-        <form id="change-password-form">
-            <label for="current-password">Mật khẩu hiện tại</label>
-            <input type="password" id="current-password"
-                   placeholder="Nhập mật khẩu hiện tại" required>
+            <form id="change-password-form">
+                <label for="current-password">Mật khẩu hiện tại</label>
+                <input type="password" id="current-password" placeholder="Nhập mật khẩu hiện tại" required>
 
-            <label for="new-password">Mật khẩu mới</label>
-            <input type="password" id="new-password"
-                   placeholder="Ít nhất 6 ký tự" minlength="6" required>
+                <label for="new-password">Mật khẩu mới</label>
+                <input type="password" id="new-password" placeholder="Ít nhất 6 ký tự" minlength="6" required>
 
-            <label for="confirm-password">Xác nhận mật khẩu mới</label>
-            <input type="password" id="confirm-password"
-                   placeholder="Nhập lại mật khẩu mới" minlength="6" required>
+                <label for="confirm-password">Xác nhận mật khẩu mới</label>
+                <input type="password" id="confirm-password" placeholder="Nhập lại mật khẩu mới" minlength="6" required>
 
-            <button type="submit" class="btn btn-primary full">
-                Cập nhật mật khẩu
-            </button>
-
-            <p id="change-password-message" class="form-message"></p>
-        </form>
-    </div>
-</div>
-<!-- POPUP THÔNG BÁO -->
-<div id="booking-popup" class="modal-overlay hidden">
-    <div class="password-modal booking-popup-content">
-        <button type="button"
-                id="booking-popup-close"
-                class="modal-close"
-                aria-label="Đóng">×</button>
-
-        <div id="booking-popup-icon" class="password-modal-icon">✓</div>
-
-        <h2 id="booking-popup-title">Thông báo</h2>
-
-        <p id="booking-popup-message" class="muted"></p>
-
-        <button type="button"
-                id="booking-popup-ok"
-                class="btn btn-primary full">
-            Đồng ý
-        </button>
-    </div>
-</div>
-<!-- POPUP XÁC NHẬN XÓA LỊCH -->
-<div id="delete-confirm-modal" class="modal-overlay hidden">
-    <div class="password-modal">
-        <button type="button"
-                id="delete-confirm-close"
-                class="modal-close">×</button>
-
-        <div class="password-modal-icon">⚠️</div>
-
-        <h2>Xác nhận xóa lịch</h2>
-
-        <p class="muted">
-            Bạn có chắc chắn muốn xóa khung giờ tư vấn này không?
-        </p>
-
-        <div class="profile-required-actions">
-            <button type="button"
-                    id="delete-confirm-cancel"
-                    class="btn btn-outline">
-                Hủy
-            </button>
-
-            <button type="button"
-                    id="delete-confirm-ok"
-                    class="btn btn-primary">
-                Đồng ý
-            </button>
+                <button type="submit" class="btn btn-primary full">Cập nhật mật khẩu</button>
+                <p id="change-password-message" class="form-message"></p>
+            </form>
         </div>
     </div>
-</div>
+
+    <!-- POPUP THÔNG BÁO -->
+    <div id="booking-popup" class="modal-overlay hidden">
+        <div class="password-modal booking-popup-content">
+            <button type="button" id="booking-popup-close" class="modal-close" aria-label="Đóng">×</button>
+            <div id="booking-popup-icon" class="password-modal-icon">✓</div>
+            <h2 id="booking-popup-title">Thông báo</h2>
+            <p id="booking-popup-message" class="muted"></p>
+            <button type="button" id="booking-popup-ok" class="btn btn-primary full">Đồng ý</button>
+        </div>
+    </div>
+
+    <!-- POPUP XÁC NHẬN XÓA LỊCH -->
+    <div id="delete-confirm-modal" class="modal-overlay hidden">
+        <div class="password-modal">
+            <button type="button" id="delete-confirm-close" class="modal-close">×</button>
+            <div class="password-modal-icon">⚠️</div>
+            <h2>Xác nhận xóa lịch</h2>
+            <p class="muted">Bạn có chắc chắn muốn xóa khung giờ tư vấn này không?</p>
+            <div class="profile-required-actions">
+                <button type="button" id="delete-confirm-cancel" class="btn btn-outline">Hủy</button>
+                <button type="button" id="delete-confirm-ok" class="btn btn-primary">Đồng ý</button>
+            </div>
+        </div>
+    </div>
 </main>
 <script src="../script.js"></script>
 </body>

@@ -178,7 +178,7 @@ function initializeData() {
                 date: toDateString(tomorrow),
                 start: "08:00",
                 end: "09:00",
-                place: "Phòng B204",
+                place: "Phòng B21.204",
                 mode: "Trực tiếp"
             },
             {
@@ -202,7 +202,7 @@ function initializeData() {
                 date: toDateString(dayAfter),
                 start: "14:00",
                 end: "15:00",
-                place: "Phòng A103",
+                place: "Phòng B31.103",
                 mode: "Trực tiếp"
             }
         ]);
@@ -753,6 +753,35 @@ renderStudentPage();
 // ========================================
 // 6. GIAO DIỆN GIẢNG VIÊN
 // ========================================
+// Môn học theo từng khoa (tên khoa phải giống hệt value trong HTML)
+const SUBJECTS_BY_DEPARTMENT = {
+    "Khoa Công nghệ thông tin": ["Lập trình Web", "Cơ sở dữ liệu", "Cấu trúc dữ liệu và giải thuật", "Mạng máy tính"],
+    "Khoa Kinh tế": ["Kinh tế vi mô", "Kinh tế vĩ mô", "Nguyên lý kế toán", "Marketing căn bản"],
+    "Khoa Ngoại ngữ": ["Ngữ pháp tiếng Anh", "Nghe - Nói", "Đọc - Viết", "Biên - Phiên dịch"],
+    "Khoa Cơ khí": ["Vẽ kỹ thuật", "Cơ lý thuyết", "Sức bền vật liệu", "Công nghệ chế tạo máy"],
+    "Khoa Điện - Điện tử": ["Mạch điện", "Điện tử cơ bản", "Kỹ thuật số", "Vi điều khiển"],
+    "Khoa Sư phạm": ["Tâm lý học giáo dục", "Giáo dục học", "Phương pháp dạy học", "Rèn luyện nghiệp vụ sư phạm"]
+};
+
+// Đổi danh sách môn học khi giảng viên chọn khoa
+function initSubjectByDepartment(form) {
+    const departmentSelect = document.getElementById("lecturer-department");
+    const subjectSelect = document.getElementById("slot-subject");
+    if (!departmentSelect || !subjectSelect) return;
+
+    function fillSubjects(department) {
+        const subjects = SUBJECTS_BY_DEPARTMENT[department] || [];
+        const hint = subjects.length ? "-- Chọn môn học --" : "-- Chọn khoa trước --";
+
+        subjectSelect.replaceChildren(new Option(hint, ""));
+        subjects.forEach(name => subjectSelect.add(new Option(name, name)));
+        subjectSelect.disabled = subjects.length === 0;
+    }
+
+    departmentSelect.addEventListener("change", () => fillSubjects(departmentSelect.value));
+    form.addEventListener("reset", () => fillSubjects(""));
+    fillSubjects(departmentSelect.value);
+}
 
 function initLecturerPage() {
     const form = document.getElementById("add-slot-form");
@@ -774,6 +803,7 @@ if (logoutButton) {
 
     document.getElementById("slot-date").min = todayString();
 
+    initSubjectByDepartment(form);
     form.addEventListener("submit", addSlot);
 
     renderLecturerSlots();
@@ -1381,7 +1411,15 @@ function initStudentProfilePage() {
         Object.entries(fields).forEach(([key, id]) => {
             const input = document.getElementById(id);
             if (input) {
-                input.value = profile[key] ?? "";
+                const value = profile[key] ?? "";
+
+                // Giữ lại dữ liệu đã lưu trước đây nếu chưa có trong danh sách
+                if (input.tagName === "SELECT" && value &&
+                    ![...input.options].some(option => option.value === value)) {
+                    input.add(new Option(value, value));
+                }
+
+                input.value = value;
             }
         });
 
@@ -1398,6 +1436,11 @@ function initStudentProfilePage() {
             document.getElementById(fields.nationality).value = "Việt Nam";
         }
     }
+        // Số điện thoại: chỉ cho nhập số, tối đa 10 số.
+    const phoneInput = document.getElementById(fields.studentPhone);
+    phoneInput.addEventListener("input", () => {
+        phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+    });
 
     // Tải hồ sơ đã lưu.
     fillProfile(getStudentProfile(user.email) || {});
