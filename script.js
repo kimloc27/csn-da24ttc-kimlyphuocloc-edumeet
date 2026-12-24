@@ -152,6 +152,19 @@ function initializeData() {
         saveData(KEYS.users, users);
     }
 
+    // Tài khoản quản trị viên (chỉ tạo khi chưa có quản trị viên).
+    if (!users.some(user => user.role === "admin")) {
+        users.push({
+            id: "demo-admin",
+            name: "Quản trị viên",
+            email: "admin@gmail.com",
+            password: "admin123",
+            role: "admin"
+        });
+
+        saveData(KEYS.users, users);
+    }
+
     // Chỉ tạo lịch mẫu khi chưa có dữ liệu lịch.
     if (localStorage.getItem(KEYS.slots) === null) {
         const tomorrow = new Date();
@@ -240,7 +253,9 @@ function goToDashboard(user) {
         role: user.role
     });
 
-    if (user.role === "lecturer") {
+    if (user.role === "admin") {
+        window.location.href = "html/quan-tri.html";
+    } else if (user.role === "lecturer") {
         window.location.href = "html/giang-vien.html";
     } else {
         window.location.href = "html/sinh-vien.html";
@@ -277,6 +292,11 @@ function initAuthPage() {
                 "login-message",
                 "Email hoặc mật khẩu không chính xác."
             );
+            return;
+        }
+
+        if (user.locked) {
+            showMessage("login-message", "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.");
             return;
         }
 
@@ -347,7 +367,10 @@ document.getElementById("login-password").value = "";
 function requireRole(role) {
     const user = getCurrentUser();
 
-    if (!user || user.role !== role) {
+    const locked = user && getUsers().some(item =>
+        item.email.toLowerCase() === user.email.toLowerCase() && item.locked);
+
+    if (!user || user.role !== role || locked) {
         localStorage.removeItem(KEYS.current);
         window.location.replace("../index.html");
         return null;

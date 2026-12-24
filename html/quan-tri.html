@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMeet - Quản trị viên</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .table-wrap { overflow-x: auto; }
+        .account-table { width: 100%; border-collapse: collapse; }
+        .account-table th, .account-table td { padding: 10px; border-bottom: 1px solid #d4e1ef; text-align: left; }
+        .account-table .btn { padding: 7px 12px; margin-right: 6px; }
+        .password-modal { text-align: center; }
+        .password-modal input { text-align: center; }
+    </style>
+</head>
+<body>
+<main class="dashboard">
+    <nav class="dashboard-nav">
+        <a class="brand" href="../index.html">
+            <img src="../images/Logo.png" alt="Logo TVU" class="tvu-logo">
+            EduMeet
+        </a>
+        <div>
+            <button type="button" id="export-data" class="btn btn-outline">⬇ Sao lưu dữ liệu</button>
+            <button type="button" id="admin-logout" class="btn btn-outline">↪ Đăng xuất</button>
+        </div>
+    </nav>
+
+    <section class="welcome-row">
+        <div>
+            <span class="eyebrow">KHÔNG GIAN QUẢN TRỊ</span>
+            <h1>Xin chào, <span id="admin-name">Quản trị viên</span>!</h1>
+            <p class="muted">Quản lý tài khoản sinh viên và giảng viên.</p>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card">
+            <span class="stat-icon purple">▦</span>
+            <div><p>Sinh viên</p><strong id="student-total">0</strong></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon green">✓</span>
+            <div><p>Giảng viên</p><strong id="lecturer-total">0</strong></div>
+        </article>
+    </section>
+
+    <section class="section-block">
+        <h2>Thêm tài khoản</h2>
+        <form id="admin-add-form" class="lecturer-form">
+            <div class="form-grid">
+                <div>
+                    <label for="new-name">Họ và tên</label>
+                    <input id="new-name" required>
+                </div>
+                <div>
+                    <label for="new-email">Email</label>
+                    <input id="new-email" type="email" required>
+                </div>
+                <div>
+                    <label for="new-user-password">Mật khẩu</label>
+                    <input id="new-user-password" type="password" minlength="6" required>
+                </div>
+                <div>
+                    <label for="new-role">Vai trò</label>
+                    <select id="new-role" required>
+                        <option value="student">Sinh viên</option>
+                        <option value="lecturer">Giảng viên</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-primary" type="submit">+ Thêm tài khoản</button>
+        </form>
+        <p id="admin-message" class="form-message"></p>
+    </section>
+
+    <section class="section-block">
+        <h2>Danh sách tài khoản</h2>
+        <div class="filters">
+            <input id="account-search" type="search" placeholder="Tìm theo tên, email...">
+            <select id="account-role" aria-label="Lọc theo vai trò">
+                <option value="">Tất cả vai trò</option>
+                <option value="student">Sinh viên</option>
+                <option value="lecturer">Giảng viên</option>
+            </select>
+        </div>
+        <div class="table-wrap">
+            <table class="account-table">
+                <thead>
+                    <tr><th>Họ và tên</th><th>Email</th><th>Mật khẩu</th><th>Vai trò</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody id="account-list"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <h2>Quản lý lịch tư vấn</h2>
+        <div class="table-wrap">
+            <table class="account-table">
+                <thead>
+                    <tr><th>Giảng viên</th><th>Môn học</th><th>Thời gian</th><th>Sinh viên đăng ký</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody id="slot-list"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script src="../script.js"></script>
+<script src="../admin.js"></script>
+</body>
+</html>
