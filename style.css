@@ -1089,3 +1089,15 @@ button[data-delete]:hover {
         height: 32px;
     }
 }
+/* ===== CHÂN TRANG ===== */
+footer.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 30px;
+    padding: 22px 33px;
+    background: #27374d;
+    color: #a9bacd;
+    font-size: 14px;
+    text-align: left;
+}
