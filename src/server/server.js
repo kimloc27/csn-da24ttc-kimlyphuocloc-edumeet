@@ -687,6 +687,6 @@ app.listen(port, host, async error => {
         console.log(`Đã kết nối SQL Server "${server}", CSDL ${database}: ${rows[0].Total} tài khoản.`);
     } catch (problem) {
         console.error(`CHƯA kết nối được CSDL "${database}" trên "${server}": ${problem.message}`);
-        console.error("Kiểm tra: SQL Server đang chạy, đã chạy database/edumeet.sql, DB_SERVER trong .env đúng.");
+        console.error("Kiểm tra: SQL Server đang chạy, đã chạy setup/database/edumeet.sql, DB_SERVER trong .env đúng.");
     }
 });

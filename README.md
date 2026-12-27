@@ -36,6 +36,7 @@ Cần có sẵn: [Node.js](https://nodejs.org) phiên bản 22 trở lên, SQL S
 3. Mở cửa sổ dòng lệnh tại thư mục dự án và chạy:
 
    ```
+   cd src
    npm install
    npm start
    ```
