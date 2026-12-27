@@ -3,6 +3,8 @@
 Đồ án cơ sở ngành: **Xây dựng website đăng ký lịch tư vấn học tập giữa sinh viên và giảng viên**.
 
 - Sinh viên thực hiện: Kim Lý Phước Lộc, MSSV 110124110, lớp DA24TTC
+- Email: kimlyphuocloc2702@gmail.com
+- Điện thoại: 0376950089
 - Giảng viên hướng dẫn: ThS. Dương Ngọc Vân Khanh
 - Khoa Công nghệ Thông tin, Trường Kỹ thuật và Công nghệ, Trường Đại học Trà Vinh
 - Bản demo: https://kimloc27.github.io/csn-da24ttc-kimlyphuocloc-edumeet/
