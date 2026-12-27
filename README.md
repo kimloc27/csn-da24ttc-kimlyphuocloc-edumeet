@@ -31,8 +31,8 @@ Website tự nhận biết: có máy chủ thì dùng SQL Server, không có th�
 
 Cần có sẵn: [Node.js](https://nodejs.org) phiên bản 22 trở lên, SQL Server và SQL Server Management Studio (SSMS).
 
-1. Mở `database/edumeet.sql` bằng SSMS, nhấn **F5** để tạo cơ sở dữ liệu và dữ liệu mẫu.
-2. Sao chép file `.env.example` thành `.env`. Sửa `DB_SERVER` cho giống ô **Server name** khi mở SSMS, ví dụ `localhost` hoặc `localhost\SQLEXPRESS`.
+1. Mở `setup/database/edumeet.sql` bằng SSMS, nhấn **F5** để tạo cơ sở dữ liệu và dữ liệu mẫu.
+2. Sao chép file `src/.env.example` thành `src/.env`. Sửa `DB_SERVER` cho giống ô **Server name** khi mở SSMS, ví dụ `localhost` hoặc `localhost\SQLEXPRESS`.
 3. Mở cửa sổ dòng lệnh tại thư mục dự án và chạy:
 
    ```
@@ -73,16 +73,15 @@ Giữ máy chủ đang chạy, mở thêm một cửa sổ dòng lệnh rồi g�
 ## Cấu trúc thư mục
 
 ```
-index.html            Trang đăng nhập, đăng ký
-html/                 Trang sinh viên, giảng viên, quản trị viên
-style.css             Giao diện dùng chung
-script.js, admin.js   Xử lý trên giao diện
-api.js                Gọi máy chủ, tự chuyển sang bản demo khi không có máy chủ
-server/               Máy chủ Express, kết nối SQL Server, kiểm thử
-database/             File tạo CSDL và các câu truy vấn mẫu
-images/               Logo, ảnh nền
-poster/               Poster giới thiệu đề tài
-progress-report/      Đề cương, báo cáo tiến độ, quyển báo cáo
+index.html          Chuyển hướng sang src/index.html
+setup/database/     File tạo CSDL và truy vấn mẫu
+src/                Mã nguồn giao diện và máy chủ
+progress-report/    Báo cáo tiến độ
+thesis/doc/         Báo cáo dạng Word
+thesis/pdf/         Báo cáo dạng PDF
+thesis/html/        Báo cáo dạng web
+thesis/abs/         Slide và poster
+thesis/refs/        Tài liệu tham khảo
 ```
 
 ## Công nghệ
